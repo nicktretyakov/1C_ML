@@ -261,7 +261,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     local.run_until(async {
         // HTTP/REST server (spawn_local for !Send Actix types)
-        let http_handle = spawn_local(|| async move -> Result<_, Box<dyn std::error::Error>> {
+        let http_handle = spawn_local(async move {
             HttpServer::new(|| {
                 App::new()
                     .route("/post", web::post().to(handle_post))
@@ -305,7 +305,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             spawn_local(poll_one_c_linux(ws_sender, model_clone));
         }
 
-        let res = http_handle.await?;
+        let res: Result<(), Box<dyn std::error::Error>> = http_handle.await?;
         res?;
         Ok::<(), Box<dyn std::error::Error>>(())
     }).await?;
